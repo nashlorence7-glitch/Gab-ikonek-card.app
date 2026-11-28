@@ -130,7 +130,30 @@
         sunset: { label: "Sunset", css: "linear-gradient(160deg,#2b1055 0%,#7a2c6b 55%,#e8586a 100%)", ha: "#7a2c6b", hb: "#f59e0b", acc: "#ffd166" },
         ocean: { label: "Ocean", css: "linear-gradient(160deg,#021b3a 0%,#05507a 60%,#0aa5c4 100%)", ha: "#05507a", hb: "#0aa5c4", acc: "#fde68a" },
         light: { label: "Light", css: "linear-gradient(160deg,#e9eef5 0%,#cfd9e6 100%)", light: true, ha: "#3b6ea5", hb: "#7aa7d6", acc: "#1d4ed8" },
+        // Presets that exist in the iKONEK prototype so imported designs keep their look.
+        violet: { label: "Violet", css: "linear-gradient(160deg,#0e0727 0%,#412085 100%)", ha: "#281456", hb: "#412085", acc: "#c4b5fd" },
+        crimson: { label: "Crimson", css: "linear-gradient(160deg,#080101 0%,#902121 100%)", ha: "#4c1111", hb: "#8e2121", acc: "#fca5a5" },
+        emerald: { label: "Emerald", css: "linear-gradient(160deg,#02201a 0%,#04835f 100%)", ha: "#03523c", hb: "#04835f", acc: "#6ee7b7" },
+        onyx: { label: "Onyx", css: "linear-gradient(160deg,#010101 0%,#1f1f1f 100%)", ha: "#111111", hb: "#1f1f1f", acc: "#e2b866" },
+        rosegold: { label: "Rose Gold", css: "linear-gradient(160deg,#27131e 0%,#c97984 100%)", ha: "#794652", hb: "#c97984", acc: "#ffffff" },
+        nebula: { label: "Nebula", css: "linear-gradient(160deg,#05000f 0%,#270945 50%,#0e8ba6 100%)", ha: "#270945", hb: "#0e8ba6", acc: "#67e8f9" },
+        lagoon: { label: "Lagoon", css: "linear-gradient(160deg,#0b2230 0%,#0e494f 30%,#0f6e69 50%,#807479 70%,#c98a92 100%)", ha: "#0f6e69", hb: "#c98a92", acc: "#ffd6c9" },
+        ember: { label: "Ember", css: "linear-gradient(160deg,#080102 0%,#80390c 50%,#fb8a14 100%)", ha: "#80390c", hb: "#fb8a14", acc: "#fde68a" },
+        navy: { label: "Navy", css: "linear-gradient(160deg,#060e23 0%,#112b61 100%)", ha: "#0c1d42", hb: "#112b61", acc: "#e2b866" },
+        mint: { label: "Mint", css: "linear-gradient(160deg,#f9fffc 0%,#9af1ca 100%)", light: true, ha: "#4cc9a0", hb: "#9af1ca", acc: "#047857" },
+        blush: { label: "Blush", css: "linear-gradient(160deg,#fff7f8 0%,#fec7cd 100%)", light: true, ha: "#e8869a", hb: "#fec7cd", acc: "#be185d" },
+        cream: { label: "Cream", css: "linear-gradient(160deg,#fdf9f3 0%,#e4d4b5 100%)", light: true, ha: "#c9a86a", hb: "#e4d4b5", acc: "#92400e" },
       };
+      // Other spellings a pasted design may use for a theme (compared with spaces, dashes and case removed).
+      const THEME_ALIASES = { rose: "rosegold", pink: "blush", ivory: "cream", pearl: "cream", black: "onyx", purple: "violet", red: "crimson", green: "emerald", orange: "ember", amber: "ember", aurora: "nebula", teal: "lagoon", sapphire: "navy" };
+      function resolveTheme(raw) {
+        const norm = (v) => String(v == null ? "" : v).toLowerCase().replace(/[^a-z0-9]/g, "");
+        const n = norm(raw);
+        if (!n) return "";
+        const keys = Object.keys(THEMES);
+        for (let i = 0; i < keys.length; i++) if (norm(keys[i]) === n || norm(THEMES[keys[i]].label) === n) return keys[i];
+        return Object.prototype.hasOwnProperty.call(THEME_ALIASES, n) ? THEME_ALIASES[n] : "";
+      }
       const TYPES = {
         facebook: { n: "Facebook" },
         instagram: { n: "Instagram" },
@@ -1817,6 +1840,11 @@
       html[data-shape="wave"] .hero-clip { -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='M0 0H100V92C82 99 64 88 44 93C26 97 12 91 0 95Z'/></svg>") 0 0/100% 100% no-repeat; mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='M0 0H100V92C82 99 64 88 44 93C26 97 12 91 0 95Z'/></svg>") 0 0/100% 100% no-repeat; border-radius: 28px 28px 0 0; border: 0; }
       html[data-shape="round"] .hero-clip { -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='M0 0H100V88Q50 106 0 88Z'/></svg>") 0 0/100% 100% no-repeat; mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='M0 0H100V88Q50 106 0 88Z'/></svg>") 0 0/100% 100% no-repeat; border-radius: 28px 28px 0 0; border: 0; }
       html[data-shape="flat"] .hero-clip { border-radius: 28px; border: 0; }
+      /* keep the name, title and company above the wave / curve edge instead of being cut by it */
+      html[data-shape="wave"] .hero-text { bottom: 9%; padding-bottom: 12px; }
+      html[data-shape="round"] .hero-text { bottom: 12%; padding-bottom: 12px; }
+      /* bio follows the Align setting like the prototype */
+      html:not(.al-center) .tagline { text-align: left; margin-left: 2px; margin-right: 2px; }
       /* buttons: roundness + spacing */
       html a.btn, html button.btn { border-radius: var(--rad, 14px); }
       html.dense #links { gap: 5px; }
@@ -2904,7 +2932,8 @@
           const nameParts = full ? full.split(" ") : [];
           const firstName = nameParts.shift() || "";
           const lastName = nameParts.join(" ");
-          const theme = Object.prototype.hasOwnProperty.call(THEMES, d.theme) ? d.theme : "business";
+          const matchedTheme = resolveTheme(d.theme);
+          const theme = matchedTheme || "business";
           const themePreset = THEMES[theme] || THEMES.business;
           const photo = imageRef(d.photo);
           const bgImage = imageRef(d.bgImg);
@@ -2994,8 +3023,23 @@
           applyBg(CONFIG.background);
           persistLinks();
 
+          // Tell the owner about anything from the design that cannot show on the live card yet.
+          const notes = [];
+          if (d.theme && !matchedTheme && !bgColor && !bgImage)
+            notes.push('The style "' + String(d.theme).slice(0, 40) + '" is not in this template, so Business was used. Choose a style in Edit > Theme.');
+          const hiddenLinks = importedLinks.filter((l) => !linkHref(l)).map((l) => l.label || (TYPES[l.type] || TYPES.other).n);
+          if (hiddenLinks.length)
+            notes.push("Not shown yet because they have no web address: " + hiddenLinks.join(", ") + ". Add each address in Edit > Links.");
+          const hiddenQuick = importedQuick
+            .filter((q) => q.type !== "share" && q.type !== "qr" && !linkHref({ type: q.type, url: q.url || (q.type === "phone" ? CONFIG.phone : q.type === "email" ? CONFIG.email : "") }))
+            .map((q) => qName(q.type));
+          if (hiddenQuick.length)
+            notes.push("Round icons not shown yet (no address, phone or email): " + hiddenQuick.join(", ") + ".");
           status.style.color = "#6ee7a0";
-          status.textContent = "Profile imported successfully. Check the live card preview, then use Download file to save this design into the template.";
+          status.style.whiteSpace = "pre-line";
+          status.textContent =
+            "Profile imported successfully. Check the live card preview, then use Download file to save this design into the template." +
+            (notes.length ? "\n\n" + notes.join("\n") : "");
           toast("Profile design imported");
         } catch (e) {
           status.textContent = e && e.message ? e.message : "Could not import this profile design.";
