@@ -78,6 +78,20 @@
         contactLinks: true,
         extra: [],
 
+        // Element colors. "" = automatic (follows the theme). Use hex like "#ff6600".
+        // You can also change all of these live in Edit > Look > Element colors.
+        btnBg: "",       // link buttons: background
+        btnInk: "",      // link buttons: text
+        btnLine: "",     // link buttons: border
+        btnHover: "",    // link buttons: color when hovered / tapped
+        quickBg: "",     // round icons under the bio: background
+        quickInk: "",    // round icons: icon color
+        nameInk: "",     // your name
+        titleInk: "",    // job title
+        companyInk: "",  // company
+        bioInk: "",      // bio / tagline
+        pageInk: "",     // all other text
+
         uiShow: true,
         uiPos: "tr",
         uiBg: "#000000",
@@ -1870,6 +1884,28 @@
       /* save button style */
       html.save-white .btn.primary { background: #f4f8fc; border-color: #f4f8fc; color: #10202f; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
       html.save-out .btn.primary { background: transparent; color: var(--accent); }
+
+      /* ===== ELEMENT COLORS (Edit > Look > Element colors). Only active when a color is picked. ===== */
+      html.c-btnbg #links .btn { background: var(--btn-bg); }
+      html.c-btnbg #links .btn:hover, html.c-btnbg #links .btn:focus-visible, html.c-btnbg #links .btn.in-focus { background: var(--btn-bg); filter: brightness(1.14); }
+      html.c-btnink #links .btn { color: var(--btn-ink); }
+      html.c-btnink #links .btn::after { color: var(--btn-ink); opacity: 0.7; }
+      html.c-btnline #links .btn { border-color: var(--btn-line); }
+      html.c-btnhover #links .btn:hover, html.c-btnhover #links .btn:focus-visible, html.c-btnhover #links .btn.in-focus {
+        background: var(--btn-hover);
+        border-color: var(--btn-hover);
+        color: var(--btn-hover-ink);
+        filter: none;
+        box-shadow: 0 12px 26px -10px rgba(0, 0, 0, 0.55), 0 0 22px -4px color-mix(in srgb, var(--btn-hover) 60%, transparent);
+      }
+      html.c-btnhover #links .btn:hover::after, html.c-btnhover #links .btn:focus-visible::after, html.c-btnhover #links .btn.in-focus::after { color: var(--btn-hover-ink); opacity: 1; }
+      html.c-qbg .q { background: var(--q-bg); }
+      html.c-qbg .q:hover { background: var(--q-bg); filter: brightness(1.15); }
+      html.c-qink .q { color: var(--q-ink); }
+      html.c-name h1 { color: var(--name-ink); }
+      html.c-title .title { color: var(--title-ink); }
+      html.c-company .company { color: var(--company-ink); }
+      html.c-bio .tagline { color: var(--bio-ink); opacity: 1; }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
@@ -2412,6 +2448,17 @@
         linkFont: "default",
         linkSize: 16,
         nameFont: "default",
+        btnBg: "",
+        btnInk: "",
+        btnLine: "",
+        btnHover: "",
+        quickBg: "",
+        quickInk: "",
+        nameInk: "",
+        titleInk: "",
+        companyInk: "",
+        bioInk: "",
+        pageInk: "",
       }).forEach(([k, v]) => {
         if (CONFIG[k] == null) CONFIG[k] = v;
       });
@@ -2726,7 +2773,47 @@
       }
 
       const HEXRE = /^#[0-9a-f]{6}$/i;
+      // Owner-picked colors for individual elements. Empty value = automatic.
+      const COLOR_KEYS = ["btnBg", "btnInk", "btnLine", "btnHover", "quickBg", "quickInk", "nameInk", "titleInk", "companyInk", "bioInk", "pageInk"];
+      function applyColors() {
+        if (typeof CONFIG === "undefined") return;
+        const st = root.style,
+          cl = root.classList,
+          val = (k) => (HEXRE.test(CONFIG[k] || "") ? CONFIG[k] : ""),
+          lum = (h) => {
+            const n = parseInt(h.slice(1), 16);
+            return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+          },
+          auto = (h) => (lum(h) > 0.6 ? "#10161f" : "#ffffff"),
+          put = (cls, prop, v) => {
+            if (v) {
+              st.setProperty(prop, v);
+              cl.add(cls);
+            } else {
+              st.removeProperty(prop);
+              cl.remove(cls);
+            }
+          };
+        const bg = val("btnBg"), hov = val("btnHover"), qbg = val("quickBg"), page = val("pageInk");
+        put("c-btnbg", "--btn-bg", bg);
+        put("c-btnink", "--btn-ink", val("btnInk") || (bg ? auto(bg) : ""));
+        put("c-btnline", "--btn-line", val("btnLine"));
+        put("c-btnhover", "--btn-hover", hov);
+        if (hov) st.setProperty("--btn-hover-ink", auto(hov)); else st.removeProperty("--btn-hover-ink");
+        put("c-qbg", "--q-bg", qbg);
+        put("c-qink", "--q-ink", val("quickInk") || (qbg ? auto(qbg) : ""));
+        put("c-name", "--name-ink", val("nameInk"));
+        put("c-title", "--title-ink", val("titleInk"));
+        put("c-company", "--company-ink", val("companyInk"));
+        put("c-bio", "--bio-ink", val("bioInk"));
+        if (page) {
+          st.setProperty("--ink", page);
+          st.setProperty("--muted", "color-mix(in srgb, " + page + " 70%, transparent)");
+        }
+      }
+
       function applyAccent() {
+        applyColors();
         let own = false;
         try { own = !!store.get(); } catch (e) {}
         if (!HEXRE.test((CONFIG && CONFIG.accent) || "") || own) return;
@@ -3010,6 +3097,7 @@
           CONFIG.saveImg = "";
           CONFIG.contactNote = "";
           CONFIG.contactLinks = true;
+          COLOR_KEYS.forEach((k) => (CONFIG[k] = ""));
 
           // A previously selected visitor background must not override the imported design.
           store.del();
@@ -3363,6 +3451,17 @@
         "dense",
         "showQuick",
         "saveStyle",
+        "btnBg",
+        "btnInk",
+        "btnLine",
+        "btnHover",
+        "quickBg",
+        "quickInk",
+        "nameInk",
+        "titleInk",
+        "companyInk",
+        "bioInk",
+        "pageInk",
       ];
 
       function applyLocalLinks() {
@@ -3994,6 +4093,51 @@
         chips(box, "Fill", "bs", [["glass", "Glass"], ["solid", "Solid"], ["out", "Outline"]]);
         slider(box, "Roundness", "rad", 0, 30, "px");
         chips(box, "Spacing", "dense", [["false", "Roomy"], ["true", "Compact"]]);
+        sec("Element colors");
+        box.appendChild(mk("p", { className: "hint2", textContent: "Tap an item to pick its color. \"Auto\" follows your theme." }));
+        const acc = () => (HEXRE.test(CONFIG.accent || "") ? CONFIG.accent : (getComputedStyle(root).getPropertyValue("--accent").trim() || "#e2b866"));
+        const refreshBg = () => { if (key0 === "pageInk") applyBg(store.get() || CONFIG.background); };
+        let key0 = "";
+        const ocp = (label, key, fb) => {
+          const d = mk("details", { style: "margin:6px 0;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:9px 12px" }),
+            s = mk("summary", { style: "cursor:pointer;font-weight:600;font-size:14px;display:flex;align-items:center;gap:10px" }),
+            dot = mk("span", { style: "width:18px;height:18px;border-radius:50%;border:1px solid rgba(255,255,255,.45);flex:none" }),
+            tag = mk("small", { style: "margin-left:auto;opacity:.7;font-weight:500" });
+          const paint = () => {
+            const on = HEXRE.test(CONFIG[key] || "");
+            dot.style.background = on ? CONFIG[key] : "transparent";
+            tag.textContent = on ? CONFIG[key] : "Auto";
+          };
+          s.append(dot, mk("span", { textContent: label }), tag);
+          d.appendChild(s);
+          const cp = colorPicker(HEXRE.test(CONFIG[key] || "") ? CONFIG[key] : fb, (v) => {
+            CONFIG[key] = v; key0 = key; paint(); lpChanged(false); refreshBg();
+          });
+          cp.el.style.marginTop = "10px";
+          d.appendChild(cp.el);
+          const au = mk("button", { type: "button", className: "tbtn", textContent: "Use automatic color", style: "margin-top:8px" });
+          au.onclick = () => { CONFIG[key] = ""; key0 = key; paint(); lpChanged(false); refreshBg(); };
+          d.appendChild(au);
+          paint();
+          box.appendChild(d);
+        };
+        box.appendChild(mk("p", { className: "hint2", textContent: "Link buttons" }));
+        ocp("Button background", "btnBg", "#1b4a73");
+        ocp("Button text", "btnInk", "#ffffff");
+        ocp("Button border", "btnLine", acc());
+        ocp("Button hover / tap color", "btnHover", acc());
+        box.appendChild(mk("p", { className: "hint2", textContent: "Round icons" }));
+        ocp("Icon circle background", "quickBg", "#1b4a73");
+        ocp("Icon color", "quickInk", "#ffffff");
+        box.appendChild(mk("p", { className: "hint2", textContent: "Text" }));
+        ocp("Name", "nameInk", "#ffffff");
+        ocp("Job title", "titleInk", "#ffffff");
+        ocp("Company", "companyInk", acc());
+        ocp("Bio", "bioInk", "#ffffff");
+        ocp("All other text", "pageInk", "#f4f7fb");
+        const rc = mk("button", { type: "button", className: "tbtn", textContent: "Reset all element colors" });
+        rc.onclick = () => { COLOR_KEYS.forEach((k) => (CONFIG[k] = "")); key0 = "pageInk"; lpChanged(false); refreshBg(); buildLook(); };
+        box.appendChild(rc);
         sec("Show / hide");
         chips(box, "Round icons", "showQuick", YN);
         chips(box, "Save button", "saveShow", YN);
